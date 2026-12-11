@@ -6,8 +6,21 @@
  */
 function calculatePercentile(arr, p) {
   if (!arr || arr.length === 0) return 0;
-  if (p <= 0) return Math.min(...arr);
-  if (p >= 100) return Math.max(...arr);
+  if (p <= 0) {
+    let min = arr[0];
+    for (let i = 1; i < arr.length; i++) {
+      min = Math.min(min, arr[i]);
+    }
+    return min;
+  }
+
+  if (p >= 100) {
+    let max = arr[0];
+    for (let i = 1; i < arr.length; i++) {
+      max = Math.max(max, arr[i]);
+    }
+    return max;
+  }
 
   const sorted = [...arr].sort((a, b) => a - b);
   const index = (p / 100) * (sorted.length - 1);
