@@ -49,6 +49,22 @@ describe('report_utils', () => {
       expect(calculatePercentile(data, 95)).toBe(48);
     });
 
+    test.each([
+      [0, -50],
+      [100, 50]
+    ])('AC-1 returns P%i for 200,000 samples and preserves the input', (percentile, expected) => {
+      const samples = Array.from({length: 200000}, (_, i) => i % 101 - 50);
+      const snapshot = [...samples];
+
+      const result = calculatePercentile(samples, percentile);
+      expect(samples).toStrictEqual(snapshot);
+      expect(result).toBe(expected);
+    });
+
+    test('AC-2 returns the minimum for a negative percentile', () => {
+      expect(calculatePercentile([30, 10, 20], -5)).toBe(10);
+    });
+
     test('should return max if p >= 100', () => {
       expect(calculatePercentile(data, 105)).toBe(50);
     });
