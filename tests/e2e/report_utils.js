@@ -93,8 +93,13 @@ function generateMermaidPieChart(title, data) {
  * @returns {{concurrentUsers: number, durationMs: number}}
  */
 function parseLoadSpecParams(fileContent) {
-  const usersMatch = fileContent.match(/const\s+CONCURRENT_USERS\s*=\s*(\d+)/);
-  const durationMatch = fileContent.match(/const\s+DURATION_MS\s*=\s*(\d+)/);
+  // 注释可能位于声明的标记之间，用空格替换可保留分隔。
+  const code = fileContent.replace(
+    /("(?:\\(?:\r\n|[\s\S])|[^"\\\r\n])*"|'(?:\\(?:\r\n|[\s\S])|[^'\\\r\n])*'|`(?:\\[\s\S]|[^`\\])*`)|\/\*[\s\S]*?\*\/|\/\/[^\r\n\u2028\u2029]*/g,
+    (_match, literal) => literal ? '""' : ' '
+  );
+  const usersMatch = code.match(/const\s+CONCURRENT_USERS\s*=\s*(\d+)/);
+  const durationMatch = code.match(/const\s+DURATION_MS\s*=\s*(\d+)/);
 
   return {
     concurrentUsers: usersMatch ? parseInt(usersMatch[1], 10) : 10,
