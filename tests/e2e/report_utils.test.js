@@ -116,6 +116,27 @@ describe('report_utils', () => {
       expect(result.durationMs).toBe(60000);
     });
 
+    test('should read declarations after historical parameters in line and block comments', () => {
+      const content = `
+        // const CONCURRENT_USERS = 100; const DURATION_MS = 90000;
+        /*
+         * const CONCURRENT_USERS = 200;
+         * const DURATION_MS = 120000;
+         */
+        const TARGET_URL = 'http://localhost'; const CONCURRENT_USERS = 20;
+        const DURATION_MS /* milliseconds */ = 60000;
+      `;
+      expect(parseLoadSpecParams(content)).toEqual({ concurrentUsers: 20, durationMs: 60000 });
+    });
+
+    test('should use defaults when parameters occur only in comments', () => {
+      const content = [
+        '/* const DURATION_MS = 90000; */',
+        '// const CONCURRENT_USERS = 100;'
+      ].join('\n');
+      expect(parseLoadSpecParams(content)).toEqual({ concurrentUsers: 10, durationMs: 30000 });
+    });
+
     test('should fallback to defaults if not found', () => {
       const content = `const some_other_var = 10;`;
       const result = parseLoadSpecParams(content);
